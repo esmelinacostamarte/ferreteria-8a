@@ -1,0 +1,2883 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registro Soporte Técnico - Ferretería 8A</title>
+
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#050505">
+    <link rel="icon" href="icon-192.png" type="image/png">
+
+    <!-- iOS: soporte para "Agregar a pantalla de inicio" -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Ferretería 8A">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, sans-serif;
+        }
+
+        :root {
+            --negro: #050505;
+            --negro-claro: #101010;
+            --gris: #222222;
+            --acento: #00ff41;
+            --acento-claro: #39ff73;
+            --acento2: #ffcc00;
+            --terror: #ff2020;
+            --texto: #e0e0e0;
+            --texto-secundario: #909090;
+            --exito: #2ecc71;
+            --error: #e74c3c;
+        }
+
+        html, body {
+            background-color: var(--negro);
+            color: var(--texto);
+            min-height: 100%;
+        }
+
+        body {
+            padding: 20px;
+            position: relative;
+        }
+
+        #lienzo-matrix {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 0;
+            display: block;
+            pointer-events: none;
+        }
+
+        .contenedor-principal {
+            max-width: 1200px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 2;
+        }
+
+        header {
+            text-align: center;
+            padding: 30px 20px;
+            margin-bottom: 30px;
+            border-bottom: 2px solid var(--acento);
+            animation: entrada 0.8s ease-out;
+            background: rgba(5, 5, 5, 0.55);
+            backdrop-filter: blur(2px);
+            border-radius: 12px;
+        }
+
+        h1 {
+            color: var(--acento);
+            font-size: 2.2rem;
+            margin-bottom: 8px;
+            text-shadow: 0 0 12px rgba(0, 255, 65, 0.5);
+        }
+
+        .subtitulo {
+            color: var(--texto-secundario);
+            font-size: 1.1rem;
+        }
+
+        @keyframes entrada {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .nav-modulos {
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding: 12px 10px;
+            margin-bottom: 25px;
+            background: rgba(5, 5, 5, 0.92);
+            backdrop-filter: blur(4px);
+            border-radius: 12px;
+            border: 1px solid rgba(0, 255, 65, 0.25);
+            box-shadow: 0 0 20px rgba(0, 255, 65, 0.1);
+            scrollbar-width: none;
+        }
+
+        .nav-modulos::-webkit-scrollbar {
+            display: none;
+        }
+
+        .btn-modulo {
+            flex: 0 0 auto;
+            width: auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            background: transparent;
+            border: 1px solid transparent;
+            color: var(--texto-secundario);
+            padding: 8px 14px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 0.78rem;
+            font-weight: 600;
+            white-space: nowrap;
+            transition: all 0.25s ease;
+        }
+
+        .btn-modulo .icono-modulo {
+            font-size: 1.3rem;
+            line-height: 1;
+        }
+
+        .btn-modulo:hover {
+            color: var(--texto);
+            border-color: rgba(0, 255, 65, 0.3);
+        }
+
+        .btn-modulo.activo {
+            color: var(--acento);
+            background: rgba(0, 255, 65, 0.1);
+            border-color: var(--acento);
+            box-shadow: 0 0 12px rgba(0, 255, 65, 0.35);
+        }
+
+        .modulo {
+            display: none;
+        }
+
+        .modulo.activo {
+            display: block;
+            animation: entrada 0.4s ease-out;
+        }
+
+        .contenedor-buscador-matrix {
+            position: relative;
+            margin-bottom: 30px;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 0 25px rgba(0, 255, 65, 0.3);
+            border: 1px solid var(--acento);
+        }
+
+        .buscador-matrix {
+            position: relative;
+            z-index: 2;
+            padding: 25px;
+            background: rgba(5, 5, 5, 0.85);
+            backdrop-filter: blur(2px);
+        }
+
+        .buscador-matrix h2 {
+            color: var(--acento);
+            margin-bottom: 15px;
+            text-shadow: 0 0 8px rgba(0, 255, 65, 0.6);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .campo-busqueda {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .campo-busqueda input {
+            flex: 1;
+            min-width: 280px;
+            padding: 14px 18px;
+            background-color: rgba(0, 0, 0, 0.7);
+            border: 1px solid var(--acento);
+            border-radius: 8px;
+            color: var(--acento-claro);
+            font-size: 1rem;
+            box-shadow: 0 0 10px rgba(0, 255, 65, 0.3) inset;
+        }
+
+        .campo-busqueda input:focus {
+            outline: none;
+            box-shadow: 0 0 15px rgba(0, 255, 65, 0.6) inset;
+        }
+
+        .campo-busqueda input::placeholder {
+            color: #4a8a5c;
+        }
+
+        .seccion-formulario {
+            background-color: rgba(16, 16, 16, 0.9);
+            backdrop-filter: blur(2px);
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 40px;
+            box-shadow: 0 0 20px rgba(0, 255, 65, 0.15);
+            animation: entrada 0.8s ease-out 0.2s both;
+        }
+
+        h2 {
+            color: var(--acento);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .grupo-campo {
+            margin-bottom: 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        label {
+            font-weight: 500;
+            color: var(--texto-secundario);
+        }
+
+        input, select, textarea {
+            padding: 12px 15px;
+            background-color: var(--gris);
+            border: 1px solid #30503a;
+            border-radius: 8px;
+            color: var(--texto);
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--acento);
+            box-shadow: 0 0 0 3px rgba(0, 255, 65, 0.2);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 120px;
+        }
+
+        .area-subida {
+            border: 2px dashed var(--acento);
+            border-radius: 8px;
+            padding: 25px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: var(--texto-secundario);
+        }
+
+        .area-subida:hover {
+            background-color: rgba(0, 255, 65, 0.08);
+            border-color: var(--acento-claro);
+        }
+
+        .area-subida input[type="file"] {
+            display: none;
+        }
+
+        .vista-previa {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 15px;
+        }
+
+        .item-vista {
+            position: relative;
+        }
+
+        .item-vista img {
+            width: 80px;
+            height: 80px;
+            object-fit: cover;
+            border-radius: 6px;
+            border: 2px solid var(--acento);
+        }
+
+        .item-vista .nombre-archivo {
+            font-size: 0.75rem;
+            max-width: 80px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            text-align: center;
+            margin-top: 4px;
+        }
+
+        .btn-quitar {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background-color: var(--error);
+            color: white;
+            border: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .acciones-item-vista {
+            display: flex;
+            justify-content: center;
+            gap: 4px;
+            margin-top: 4px;
+        }
+
+        .acciones-item-vista button {
+            width: 26px;
+            height: 22px;
+            padding: 0;
+            font-size: 0.7rem;
+            background-color: var(--gris);
+            color: var(--acento-claro);
+            border-radius: 4px;
+        }
+
+        .acciones-item-vista button:hover {
+            background-color: #2a4433;
+        }
+
+        .contenedor-botones {
+            display: flex;
+            gap: 12px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primario {
+            background-color: var(--acento);
+            color: var(--negro);
+        }
+
+        .btn-primario:hover {
+            background-color: var(--acento-claro);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 255, 65, 0.4);
+        }
+
+        .btn-secundario {
+            background-color: var(--gris);
+            color: var(--texto);
+        }
+
+        .btn-secundario:hover {
+            background-color: #2a4433;
+        }
+
+        .seccion-registros {
+            animation: entrada 0.8s ease-out 0.4s both;
+        }
+
+        .tarjeta-registro {
+            background-color: rgba(16, 16, 16, 0.9);
+            backdrop-filter: blur(2px);
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            border-left: 4px solid var(--acento);
+            transition: all 0.3s ease;
+        }
+
+        .tarjeta-registro:hover {
+            transform: translateX(5px);
+            box-shadow: 0 0 15px rgba(0, 255, 65, 0.15);
+        }
+
+        .cabecera-tarjeta {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .etiqueta-tipo {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .etiqueta-tipo.problema {
+            background-color: rgba(231, 76, 60, 0.2);
+            color: var(--error);
+        }
+
+        .etiqueta-tipo.proceso {
+            background-color: rgba(0, 255, 65, 0.2);
+            color: var(--acento-claro);
+        }
+
+        .etiqueta-equipo {
+            background-color: rgba(255, 204, 0, 0.18);
+            color: var(--acento2);
+        }
+
+        .fecha-registro {
+            color: var(--texto-secundario);
+            font-size: 0.9rem;
+        }
+
+        .contenido-registro {
+            margin-bottom: 15px;
+            line-height: 1.6;
+        }
+
+        .archivos-adjuntos {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .archivo-adjunto {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            background-color: var(--gris);
+            border-radius: 6px;
+            font-size: 0.9rem;
+            color: var(--acento-claro);
+            text-decoration: none;
+        }
+
+        .archivo-adjunto:hover {
+            background-color: #2a4433;
+        }
+
+        .acciones-registro {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-accion {
+            padding: 6px 12px;
+            font-size: 0.85rem;
+        }
+
+        .btn-eliminar {
+            background-color: rgba(231, 76, 60, 0.2);
+            color: var(--error);
+        }
+
+        .btn-eliminar:hover {
+            background-color: var(--error);
+            color: white;
+        }
+
+        .btn-editar {
+            border-color: #f1c40f;
+            color: #f1c40f;
+        }
+
+        .btn-editar:hover {
+            background-color: #f1c40f;
+            color: var(--negro);
+        }
+
+        .btn-capturar {
+            border-color: var(--acento);
+            color: var(--acento);
+        }
+
+        .btn-capturar:hover {
+            background-color: var(--acento);
+            color: var(--negro);
+        }
+
+        .sin-registros {
+            text-align: center;
+            padding: 40px;
+            color: var(--texto-secundario);
+            font-style: italic;
+        }
+
+        /* ==========================================================
+           TRABAJOS PENDIENTES (con temporizador y alerta)
+           ========================================================== */
+        .form-trabajo {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            align-items: flex-end;
+        }
+
+        .form-trabajo .grupo-campo {
+            flex: 1;
+            min-width: 180px;
+            margin-bottom: 0;
+        }
+
+        .lista-trabajos {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 20px;
+            max-height: 420px;
+            overflow-y: auto;
+            padding-right: 8px;
+        }
+
+        .lista-trabajos::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .lista-trabajos::-webkit-scrollbar-track {
+            background: rgba(0, 255, 65, 0.08);
+            border-radius: 8px;
+        }
+
+        .lista-trabajos::-webkit-scrollbar-thumb {
+            background: var(--acento);
+            border-radius: 8px;
+        }
+
+        .lista-trabajos::-webkit-scrollbar-thumb:hover {
+            background: var(--acento-claro);
+        }
+
+        .item-trabajo {
+            background-color: var(--gris);
+            padding: 14px 16px;
+            border-radius: 8px;
+            border-left: 4px solid var(--acento);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .item-trabajo .info-trabajo {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .item-trabajo .titulo-trabajo {
+            font-weight: 600;
+            color: var(--texto);
+        }
+
+        .item-trabajo .contador-trabajo {
+            font-weight: 700;
+            color: var(--acento-claro);
+            font-size: 0.9rem;
+        }
+
+        .item-trabajo .fecha-limite-trabajo {
+            font-size: 0.78rem;
+            color: var(--texto-secundario);
+        }
+
+        .item-trabajo .acciones-trabajo {
+            display: flex;
+            gap: 8px;
+        }
+
+        @keyframes parpadeoVencido {
+            0%, 100% { opacity: 1; box-shadow: 0 0 12px rgba(255, 32, 32, 0.5); }
+            50% { opacity: 0.75; box-shadow: 0 0 22px rgba(255, 32, 32, 0.9); }
+        }
+
+        .item-trabajo.vencido {
+            border-left-color: var(--terror);
+            animation: parpadeoVencido 1s ease-in-out infinite;
+        }
+
+        .item-trabajo.vencido .contador-trabajo {
+            color: var(--terror);
+        }
+
+        .item-trabajo.completado {
+            opacity: 0.5;
+        }
+
+        .item-trabajo.completado .titulo-trabajo {
+            text-decoration: line-through;
+        }
+
+        .sin-trabajos {
+            text-align: center;
+            padding: 25px;
+            color: var(--texto-secundario);
+            font-style: italic;
+        }
+
+        /* ==========================================================
+           NOTAS
+           ========================================================== */
+        .form-nota {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .form-nota textarea {
+            min-height: 90px;
+        }
+
+        .lista-notas {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .item-nota {
+            background-color: var(--gris);
+            padding: 14px 16px;
+            border-radius: 8px;
+            border-left: 4px solid var(--acento);
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .item-nota .texto-nota {
+            white-space: pre-wrap;
+            word-break: break-word;
+            color: var(--texto);
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .item-nota .fecha-nota {
+            display: block;
+            font-size: 0.75rem;
+            color: var(--texto-secundario);
+            margin-top: 6px;
+        }
+
+        .item-nota .acciones-nota {
+            display: flex;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .sin-notas {
+            text-align: center;
+            padding: 25px;
+            color: var(--texto-secundario);
+            font-style: italic;
+        }
+
+        /* ==========================================================
+           CONFIGURACIONES DE EQUIPOS
+           ========================================================== */
+        .fila-doble-campo {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .fila-doble-campo .grupo-campo {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .filtro-equipos {
+            margin-bottom: 18px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .filtro-equipos input[type="text"] {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        /* ---- Modal de alarma ---- */
+        #modal-alarma {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.88);
+            z-index: 3000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        #modal-alarma.activo {
+            display: flex;
+        }
+
+        .caja-alarma {
+            background-color: var(--negro-claro);
+            border: 2px solid var(--terror);
+            border-radius: 14px;
+            padding: 30px;
+            max-width: 420px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 0 40px rgba(255, 32, 32, 0.6);
+            animation: parpadeoVencido 1s ease-in-out infinite;
+        }
+
+        .caja-alarma .icono-alarma {
+            font-size: 3rem;
+            margin-bottom: 10px;
+        }
+
+        .caja-alarma h3 {
+            color: var(--terror);
+            margin-bottom: 10px;
+            font-size: 1.3rem;
+        }
+
+        .caja-alarma p {
+            color: var(--texto);
+            margin-bottom: 20px;
+        }
+
+        .caja-alarma .contenedor-botones {
+            justify-content: center;
+        }
+
+        /* ---- Miniaturas de imagen (con zoom) y video adjuntos en los registros ---- */
+        .imagen-adjunta {
+            width: 100px;
+            height: 100px;
+            object-fit: cover;
+            border-radius: 8px;
+            border: 2px solid var(--acento);
+            cursor: zoom-in;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .imagen-adjunta:hover {
+            transform: scale(1.06);
+            box-shadow: 0 0 15px rgba(0, 255, 65, 0.5);
+        }
+
+        /* ---- Miniatura de video con botón "Ampliar" claro (evita los controles
+               nativos diminutos que se amontonan a la izquierda en celular) ---- */
+        .video-adjunto-contenedor {
+            position: relative;
+            width: 130px;
+            height: 130px;
+            border-radius: 8px;
+            overflow: hidden;
+            border: 2px solid var(--acento);
+            background: #000;
+        }
+
+        .video-adjunto-contenedor video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            pointer-events: none;
+        }
+
+        .icono-play-video {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            background: rgba(0, 0, 0, 0.55);
+            color: var(--acento-claro);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            pointer-events: none;
+        }
+
+        .btn-ampliar-video {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            width: 100%;
+            border: none;
+            border-radius: 0;
+            background: rgba(0, 0, 0, 0.8);
+            color: var(--acento-claro);
+            font-size: 0.75rem;
+            font-weight: 700;
+            padding: 7px 4px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+        }
+
+        .btn-ampliar-video:hover {
+            background-color: var(--acento);
+            color: var(--negro);
+        }
+
+        /* ---- Visor de video ampliado (mismo estilo del lightbox de imágenes) ---- */
+        #lightbox-video {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.92);
+            z-index: 2000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #lightbox-video.activo {
+            display: flex;
+        }
+
+        #lightbox-video video {
+            max-width: 92vw;
+            max-height: 82vh;
+            border-radius: 8px;
+            background: #000;
+        }
+
+        /* ---- Visor de zoom (lightbox) para imágenes ---- */
+        #lightbox-zoom {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.92);
+            z-index: 2000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            touch-action: none;
+        }
+
+        #lightbox-zoom.activo {
+            display: flex;
+        }
+
+        #lightbox-zoom img {
+            max-width: 92vw;
+            max-height: 82vh;
+            cursor: grab;
+            user-select: none;
+            transition: transform 0.05s linear;
+        }
+
+        .lightbox-controles {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            display: flex;
+            gap: 10px;
+            z-index: 2001;
+        }
+
+        .lightbox-controles button {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background-color: var(--negro-claro);
+            border: 2px solid var(--acento);
+            color: var(--acento);
+            font-size: 1.1rem;
+            padding: 0;
+        }
+
+        .lightbox-controles button:hover {
+            background-color: var(--acento);
+            color: var(--negro);
+        }
+
+        .lightbox-ayuda {
+            position: absolute;
+            bottom: 18px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: var(--texto-secundario);
+            font-size: 0.85rem;
+            text-align: center;
+        }
+
+        /* ---- Resaltado de la tarjeta encontrada por el buscador ---- */
+        @keyframes resaltarTarjeta {
+            0% { box-shadow: 0 0 0 rgba(0, 255, 65, 0); border-left-color: var(--acento); }
+            25% { box-shadow: 0 0 30px rgba(0, 255, 65, 0.9); border-left-color: var(--acento-claro); }
+            100% { box-shadow: 0 0 15px rgba(0, 255, 65, 0.15); border-left-color: var(--acento); }
+        }
+
+        .tarjeta-registro.resaltada {
+            animation: resaltarTarjeta 1.6s ease;
+        }
+
+        @media (max-width: 768px) {
+            body { padding: 12px; }
+            h1 { font-size: 1.5rem; }
+            .subtitulo { font-size: 0.95rem; }
+            .cabecera-tarjeta { flex-direction: column; }
+            .contenedor-botones { flex-direction: column; }
+            button { width: 100%; }
+            .nav-modulos button.btn-modulo { width: auto; }
+            .campo-busqueda input { min-width: 0; }
+        }
+
+        @media (max-width: 420px) {
+            h1 { font-size: 1.3rem; }
+        }
+
+        #btn-audio {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 10;
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background-color: var(--negro-claro);
+            border: 2px solid var(--acento);
+            color: var(--acento);
+            font-size: 1.4rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 0 15px rgba(0, 255, 65, 0.4);
+            transition: all 0.3s ease;
+        }
+
+        #btn-audio.activo {
+            background-color: var(--acento);
+            color: var(--negro);
+            box-shadow: 0 0 25px rgba(0, 255, 65, 0.8);
+            animation: pulso-audio 1.2s ease-in-out infinite;
+        }
+
+        @keyframes pulso-audio {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.08); }
+        }
+
+        #btn-robot {
+            display: none;
+        }
+
+        @media (max-width: 480px) {
+            #btn-audio {
+                width: 48px;
+                height: 48px;
+                bottom: 14px;
+                right: 14px;
+                font-size: 1.2rem;
+            }
+        }
+
+        /* ---- Sistema de manos/robot retirado a pedido del usuario ---- */
+        .mano-robot {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <canvas id="lienzo-matrix"></canvas>
+
+    <button id="btn-audio" title="Activar sonido épico" aria-label="Activar sonido épico">🔇</button>
+
+    <div id="lightbox-zoom" aria-hidden="true">
+        <div class="lightbox-controles">
+            <button type="button" id="btn-zoom-mas" title="Acercar">➕</button>
+            <button type="button" id="btn-zoom-menos" title="Alejar">➖</button>
+            <button type="button" id="btn-cerrar-zoom" title="Cerrar">✖️</button>
+        </div>
+        <img id="lightbox-img" src="" alt="Imagen ampliada">
+        <p class="lightbox-ayuda">Arrastra para mover · rueda del mouse o pellizca para hacer zoom · doble clic para acercar/alejar</p>
+    </div>
+
+    <div id="lightbox-video" aria-hidden="true">
+        <div class="lightbox-controles">
+            <button type="button" id="btn-cerrar-zoom-video" title="Cerrar">✖️</button>
+        </div>
+        <video id="lightbox-video-el" controls autoplay playsinline></video>
+    </div>
+
+    <div id="modal-alarma" aria-hidden="true">
+        <div class="caja-alarma">
+            <div class="icono-alarma">⏰</div>
+            <h3>¡Recordatorio de trabajo pendiente!</h3>
+            <p id="texto-modal-alarma"></p>
+            <div class="contenedor-botones">
+                <button type="button" id="btn-completar-alarma" class="btn-primario">✅ Completar</button>
+                <button type="button" id="btn-posponer-alarma" class="btn-secundario">⏳ Posponer 10 min</button>
+                <button type="button" id="btn-cerrar-alarma" class="btn-secundario">✖️ Cerrar</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="contenedor-principal">
+        <header id="cabecera-app">
+            <h1>🛠️ Soporte Técnico - Ferretería 8A</h1>
+            <p class="subtitulo">Nacidos para construir</p>
+        </header>
+
+        <nav class="nav-modulos" id="nav-modulos">
+            <button type="button" class="btn-modulo" data-modulo="modulo-buscar">
+                <span class="icono-modulo">🔍</span>Buscar
+            </button>
+            <button type="button" class="btn-modulo" data-modulo="modulo-pendientes">
+                <span class="icono-modulo">⏰</span>Pendientes
+            </button>
+            <button type="button" class="btn-modulo" data-modulo="modulo-notas">
+                <span class="icono-modulo">📝</span>Notas
+            </button>
+            <button type="button" class="btn-modulo" data-modulo="modulo-equipos">
+                <span class="icono-modulo">🖥️</span>Equipos
+            </button>
+            <button type="button" class="btn-modulo" data-modulo="modulo-registros">
+                <span class="icono-modulo">📋</span>Registros
+            </button>
+        </nav>
+
+        <div class="modulo" id="modulo-buscar">
+        <div class="contenedor-buscador-matrix">
+            <div class="buscador-matrix">
+                <h2>🔍 Buscar problemas y registros ya existentes</h2>
+                <div class="campo-busqueda">
+                    <input type="text" id="buscador-matrix" placeholder="Escribe aquí para buscar en todo el historial...">
+                    <select id="filtro-global">
+                        <option value="todos">Todos los registros</option>
+                        <option value="problema">Solo problemas</option>
+                        <option value="proceso">Solo procesos</option>
+                    </select>
+                </div>
+                <button type="button" id="btn-ver-resultados" class="btn-primario" style="display:none;margin-top:14px;">Ver resultados →</button>
+                <button type="button" id="btn-ver-resultados-equipos" class="btn-secundario" style="display:none;margin-top:10px;">Ver equipos →</button>
+            </div>
+        </div>
+        </div>
+
+        <div class="modulo" id="modulo-pendientes">
+        <section class="seccion-formulario">
+            <h2>⏰ Trabajos Pendientes</h2>
+            <form id="formulario-trabajo" class="form-trabajo">
+                <div class="grupo-campo">
+                    <label for="titulo-trabajo">¿Qué hay que hacer? *</label>
+                    <input type="text" id="titulo-trabajo" placeholder="Ej: Llamar al proveedor de tornillos" required>
+                </div>
+                <div class="grupo-campo">
+                    <label for="fecha-trabajo">Recordarme el *</label>
+                    <input type="datetime-local" id="fecha-trabajo" required>
+                </div>
+                <div class="grupo-campo" style="flex-basis:100%;">
+                    <label>Fotos o videos (opcional)</label>
+                    <div class="area-subida" id="area-arrastrar-trabajo">
+                        <p>📎 Haz clic o arrastra fotos o videos aquí</p>
+                        <input type="file" id="entrada-archivos-trabajo" multiple accept="image/*,video/*,.mp4,.mov,.webm,.mkv,.3gp">
+                    </div>
+                    <div class="vista-previa" id="vista-previa-trabajo"></div>
+                </div>
+                <button type="submit" class="btn-primario">➕ Agregar</button>
+            </form>
+
+            <div class="lista-trabajos" id="lista-trabajos"></div>
+        </section>
+        </div>
+
+        <div class="modulo" id="modulo-notas">
+        <section class="seccion-formulario">
+            <h2>📝 Notas</h2>
+            <form id="formulario-nota" class="form-nota">
+                <div class="grupo-campo" style="margin-bottom:0;">
+                    <label for="texto-nota">Escribe una nota *</label>
+                    <textarea id="texto-nota" placeholder="Ej: Pedir cotización de switches para la red del almacén..." required></textarea>
+                </div>
+
+                <div class="grupo-campo">
+                    <label>Foto (opcional, ej: serial de un equipo)</label>
+                    <div class="contenedor-botones" style="margin-top:0;margin-bottom:12px;">
+                        <button type="button" id="btn-tomar-foto-nota" class="btn-secundario">📷 Tomar foto</button>
+                    </div>
+                    <div class="area-subida" id="area-arrastrar-nota">
+                        <p>📎 Haz clic aquí para agregar una foto desde tu galería</p>
+                        <input type="file" id="entrada-archivos-nota" multiple accept="image/*">
+                    </div>
+                    <input type="file" id="entrada-camara-nota" accept="image/*" capture="environment" style="display:none;">
+                    <div class="vista-previa" id="vista-previa-nota"></div>
+                </div>
+
+                <div class="contenedor-botones">
+                    <button type="submit" class="btn-primario">➕ Agregar nota</button>
+                    <button type="button" id="btn-cancelar-edicion-nota" class="btn-secundario" style="display:none;">✖️ Cancelar edición</button>
+                </div>
+            </form>
+
+            <div class="lista-notas" id="lista-notas"></div>
+        </section>
+        </div>
+
+        <div class="modulo" id="modulo-equipos">
+        <section class="seccion-registros">
+            <h2>📋 Historial de Configuraciones de Equipos</h2>
+            <div class="filtro-equipos">
+                <input type="text" id="buscador-equipos" placeholder="Buscar por nombre del equipo...">
+                <select id="filtro-tipo-equipo">
+                    <option value="todos">Todos los tipos</option>
+                    <option value="Impresora">🖨️ Impresora</option>
+                    <option value="PC">🖥️ PC / Computadora</option>
+                    <option value="Escáner">📠 Escáner</option>
+                    <option value="Teléfono">📱 Teléfono</option>
+                    <option value="Servidor">🗄️ Servidor</option>
+                    <option value="Access Point">📶 Access Point</option>
+                </select>
+            </div>
+            <div id="lista-equipos"></div>
+        </section>
+
+        <section class="seccion-formulario">
+            <h2>🖥️ Configuraciones de Equipos</h2>
+            <form id="formulario-equipo">
+                <div class="fila-doble-campo">
+                    <div class="grupo-campo">
+                        <label for="tipo-equipo">Tipo de equipo *</label>
+                        <select id="tipo-equipo" required>
+                            <option value="">Selecciona una opción</option>
+                            <option value="Impresora">🖨️ Impresora</option>
+                            <option value="PC">🖥️ PC / Computadora</option>
+                            <option value="Escáner">📠 Escáner</option>
+                            <option value="Teléfono">📱 Teléfono</option>
+                            <option value="Servidor">🗄️ Servidor</option>
+                            <option value="Access Point">📶 Access Point</option>
+                        </select>
+                    </div>
+
+                    <div class="grupo-campo">
+                        <label for="nombre-equipo">Nombre / identificador del equipo *</label>
+                        <input type="text" id="nombre-equipo" placeholder="Ej: Impresora Recepción, PC-04, AP Bodega" required>
+                    </div>
+                </div>
+
+                <div class="grupo-campo">
+                    <label for="detalle-equipo">¿Qué se hizo / cómo quedó configurado? *</label>
+                    <textarea id="detalle-equipo" placeholder="Ej: Se instaló driver, se configuró IP fija 192.168.1.50, se conectó a la red de facturación..." required></textarea>
+                </div>
+
+                <div class="grupo-campo">
+                    <label>Fotos o documentos del equipo</label>
+                    <div class="contenedor-botones" style="margin-top:0;margin-bottom:12px;">
+                        <button type="button" id="btn-tomar-foto-equipo" class="btn-secundario">📷 Tomar foto</button>
+                    </div>
+                    <div class="area-subida" id="area-arrastrar-equipo">
+                        <p>📎 Haz clic aquí para agregar fotos o documentos<br>(imágenes, PDF, Word, Excel)</p>
+                        <input type="file" id="entrada-archivos-equipo" multiple accept="image/*,.pdf,.doc,.docx,.xls,.xlsx">
+                    </div>
+                    <input type="file" id="entrada-camara-equipo" accept="image/*" capture="environment" style="display:none;">
+                    <div class="vista-previa" id="vista-previa-equipo"></div>
+                </div>
+
+                <div class="contenedor-botones">
+                    <button type="submit" class="btn-primario">💾 Guardar Configuración</button>
+                    <button type="reset" class="btn-secundario">🗑️ Limpiar Formulario</button>
+                    <button type="button" id="btn-cancelar-edicion-equipo" class="btn-secundario" style="display:none;">✖️ Cancelar edición</button>
+                </div>
+            </form>
+        </section>
+        </div>
+
+        <div class="modulo" id="modulo-registros">
+        <section class="seccion-formulario" id="seccion-nuevo-registro">
+            <h2>📝 Nuevo Registro</h2>
+            <form id="formulario-registro">
+                <div class="grupo-campo">
+                    <label for="tipo-registro">Tipo de registro *</label>
+                    <select id="tipo-registro" required>
+                        <option value="">Selecciona una opción</option>
+                        <option value="problema">Problema / Incidencia</option>
+                        <option value="proceso">Procedimiento / Proceso</option>
+                    </select>
+                </div>
+
+                <div class="grupo-campo">
+                    <label for="titulo">Título breve *</label>
+                    <input type="text" id="titulo" placeholder="Ej: Fallo en impresora facturación" required>
+                </div>
+
+                <div class="grupo-campo">
+                    <label for="descripcion">Descripción detallada *</label>
+                    <textarea id="descripcion" placeholder="Describe el problema o el paso a paso del proceso..." required></textarea>
+                </div>
+
+                <div class="grupo-campo">
+                    <label>Imágenes y archivos adjuntos</label>
+                    <div class="area-subida" id="area-arrastrar">
+                        <p>📎 Haz clic o arrastra archivos aquí<br>(Imágenes, videos, PDF, documentos)</p>
+                        <input type="file" id="entrada-archivos" multiple accept=".jpg,.jpeg,.png,.gif,.webp,.pdf,.doc,.docx,.xls,.xlsx,.mp4,.mov,.webm,.mkv,.3gp,video/*">
+                    </div>
+                    <div class="vista-previa" id="vista-previa"></div>
+                </div>
+
+                <div class="contenedor-botones">
+                    <button type="submit" class="btn-primario">💾 Guardar Registro</button>
+                    <button type="reset" class="btn-secundario">🗑️ Limpiar Formulario</button>
+                    <button type="button" id="btn-cancelar-edicion" class="btn-secundario" style="display:none;" onclick="cancelarEdicion()">✖️ Cancelar edición</button>
+                </div>
+            </form>
+        </section>
+
+        <section class="seccion-registros">
+            <h2>📚 Lista de Registros Encontrados</h2>
+            <div id="lista-registros"></div>
+        </section>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script>
+        // --- Navegación por módulos (pestañas) ---
+        const CLAVE_MODULO_ACTIVO = 'ferreteria8a_modulo_activo';
+        const botonesModulo = document.querySelectorAll('.btn-modulo');
+        const modulos = document.querySelectorAll('.modulo');
+
+        function mostrarModulo(idModulo, ajustarScroll = true) {
+            modulos.forEach(m => m.classList.toggle('activo', m.id === idModulo));
+            botonesModulo.forEach(b => b.classList.toggle('activo', b.dataset.modulo === idModulo));
+            try { localStorage.setItem(CLAVE_MODULO_ACTIVO, idModulo); } catch (e) {}
+
+            if (ajustarScroll) {
+                // Desplaza la pantalla justo debajo de la barra de Buscar/módulos,
+                // así no hay que bajar manualmente para ver el contenido en el celular.
+                const nav = document.getElementById('nav-modulos');
+                if (nav) {
+                    nav.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            } else {
+                window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
+            }
+        }
+
+        botonesModulo.forEach(boton => {
+            boton.addEventListener('click', () => mostrarModulo(boton.dataset.modulo));
+        });
+
+        let moduloGuardado = null;
+        try { moduloGuardado = localStorage.getItem(CLAVE_MODULO_ACTIVO); } catch (e) {}
+        const moduloInicial = (moduloGuardado && document.getElementById(moduloGuardado)) ? moduloGuardado : 'modulo-buscar';
+        mostrarModulo(moduloInicial, false);
+
+        // Los registros se guardan en el propio dispositivo (localStorage),
+        // por lo que persisten aunque cierres o reinicies la app.
+        const CLAVE_ALMACENAMIENTO = 'ferreteria8a_registros';
+
+        function cargarRegistros() {
+            try {
+                const guardado = localStorage.getItem(CLAVE_ALMACENAMIENTO);
+                return guardado ? JSON.parse(guardado) : [];
+            } catch (e) {
+                console.warn('No se pudo leer el almacenamiento local:', e);
+                return [];
+            }
+        }
+
+        function guardarRegistros() {
+            try {
+                localStorage.setItem(CLAVE_ALMACENAMIENTO, JSON.stringify(registros));
+            } catch (e) {
+                console.warn('No se pudo guardar en el almacenamiento local:', e);
+            }
+        }
+
+        let registros = cargarRegistros();
+        let archivosSeleccionados = [];
+
+        // ==========================================================
+        // TRABAJOS PENDIENTES (temporizador + alerta sonora y visual)
+        // ==========================================================
+        const CLAVE_TRABAJOS = 'ferreteria8a_trabajos_pendientes';
+
+        function cargarTrabajos() {
+            try {
+                const guardado = localStorage.getItem(CLAVE_TRABAJOS);
+                return guardado ? JSON.parse(guardado) : [];
+            } catch (e) {
+                console.warn('No se pudo leer los trabajos pendientes:', e);
+                return [];
+            }
+        }
+
+        function guardarTrabajos() {
+            try {
+                localStorage.setItem(CLAVE_TRABAJOS, JSON.stringify(trabajosPendientes));
+            } catch (e) {
+                console.warn('No se pudo guardar los trabajos pendientes:', e);
+            }
+        }
+
+        let trabajosPendientes = cargarTrabajos();
+
+        // --- Notas (texto libre, con edición y borrado) ---
+        const CLAVE_NOTAS = 'ferreteria8a_notas';
+        function cargarNotas() {
+            try {
+                const guardado = localStorage.getItem(CLAVE_NOTAS);
+                return guardado ? JSON.parse(guardado) : [];
+            } catch (e) {
+                return [];
+            }
+        }
+        function guardarNotas() {
+            try {
+                localStorage.setItem(CLAVE_NOTAS, JSON.stringify(notas));
+            } catch (e) { /* almacenamiento lleno u otro error de navegador */ }
+        }
+        let notas = cargarNotas();
+        let idNotaEnEdicion = null;
+
+        const formularioTrabajo = document.getElementById('formulario-trabajo');
+        const listaTrabajos = document.getElementById('lista-trabajos');
+        const modalAlarma = document.getElementById('modal-alarma');
+        const textoModalAlarma = document.getElementById('texto-modal-alarma');
+        const btnCompletarAlarma = document.getElementById('btn-completar-alarma');
+        const btnPosponerAlarma = document.getElementById('btn-posponer-alarma');
+        const btnCerrarAlarma = document.getElementById('btn-cerrar-alarma');
+        const entradaArchivosTrabajo = document.getElementById('entrada-archivos-trabajo');
+        const areaArrastrarTrabajo = document.getElementById('area-arrastrar-trabajo');
+        const vistaPreviaTrabajo = document.getElementById('vista-previa-trabajo');
+        let archivosSeleccionadosTrabajo = [];
+
+        // ---- Subida de fotos/videos para trabajos pendientes (clic, arrastrar y soltar) ----
+        areaArrastrarTrabajo.addEventListener('click', () => entradaArchivosTrabajo.click());
+        entradaArchivosTrabajo.addEventListener('change', (e) => procesarArchivosTrabajo(e.target.files));
+
+        areaArrastrarTrabajo.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            areaArrastrarTrabajo.style.backgroundColor = 'rgba(0, 255, 65, 0.12)';
+        });
+        areaArrastrarTrabajo.addEventListener('dragleave', () => {
+            areaArrastrarTrabajo.style.backgroundColor = '';
+        });
+        areaArrastrarTrabajo.addEventListener('drop', (e) => {
+            e.preventDefault();
+            areaArrastrarTrabajo.style.backgroundColor = '';
+            if (e.dataTransfer.files) procesarArchivosTrabajo(e.dataTransfer.files);
+        });
+
+        function procesarArchivosTrabajo(archivos) {
+            for (const archivo of archivos) {
+                const tamanoMB = archivo.size / (1024 * 1024);
+                if (tamanoMB > 15) {
+                    const continuar = confirm(
+                        '"' + archivo.name + '" pesa ' + tamanoMB.toFixed(1) + ' MB. ¿Deseas continuar de todas formas?'
+                    );
+                    if (!continuar) continue;
+                }
+                const lector = new FileReader();
+                lector.onload = function(e) {
+                    archivosSeleccionadosTrabajo.push({
+                        id: 'arc_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8),
+                        nombre: archivo.name,
+                        tipo: archivo.type,
+                        datos: e.target.result
+                    });
+                    renderizarVistaPreviaTrabajo();
+                };
+                lector.readAsDataURL(archivo);
+            }
+        }
+
+        function renderizarVistaPreviaTrabajo() {
+            vistaPreviaTrabajo.innerHTML = '';
+            archivosSeleccionadosTrabajo.forEach(archivo => crearItemVistaPreviaTrabajo(archivo));
+        }
+
+        function crearItemVistaPreviaTrabajo(archivo) {
+            const div = document.createElement('div');
+            div.className = 'item-vista';
+            div.dataset.id = archivo.id;
+
+            let contenido = '';
+            if (archivo.tipo.startsWith('image/')) {
+                contenido = '<img src="' + archivo.datos + '" alt="' + archivo.nombre + '">';
+            } else if (archivo.tipo.startsWith('video/')) {
+                contenido = '<video src="' + archivo.datos + '" style="width:80px;height:80px;object-fit:cover;border-radius:6px;border:2px solid var(--acento);" muted playsinline></video>';
+            } else {
+                contenido = '<div style="width:80px;height:80px;background:var(--gris);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:2rem;color:var(--acento);">📄</div>';
+            }
+
+            div.innerHTML = contenido +
+                '<div class="nombre-archivo">' + archivo.nombre + '</div>' +
+                '<button type="button" class="btn-quitar" title="Quitar">×</button>';
+
+            div.querySelector('.btn-quitar').addEventListener('click', () => {
+                archivosSeleccionadosTrabajo = archivosSeleccionadosTrabajo.filter(a => a.id !== archivo.id);
+                renderizarVistaPreviaTrabajo();
+            });
+
+            vistaPreviaTrabajo.appendChild(div);
+        }
+
+        let idTrabajoEnAlarma = null;
+
+        // --- Sonido de alarma (Web Audio API, sin archivos externos) ---
+        // El navegador exige que el audio se "desbloquee" con una interacción
+        // real del usuario, así que preparamos el contexto en el primer toque
+        // a la pantalla, para que después la alarma pueda sonar sola.
+        let contextoAlarma = null;
+        function prepararContextoAlarma() {
+            if (!contextoAlarma) {
+                contextoAlarma = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (contextoAlarma.state === 'suspended') {
+                contextoAlarma.resume();
+            }
+        }
+        document.addEventListener('click', prepararContextoAlarma, { once: true });
+        document.addEventListener('touchstart', prepararContextoAlarma, { once: true });
+
+        function sonarBeepAlarma() {
+            if (!contextoAlarma) return;
+            const ahora = contextoAlarma.currentTime;
+            [0, 0.35, 0.7].forEach((retraso) => {
+                const osc = contextoAlarma.createOscillator();
+                const ganancia = contextoAlarma.createGain();
+                osc.type = 'square';
+                osc.frequency.setValueAtTime(880, ahora + retraso);
+                ganancia.gain.setValueAtTime(0, ahora + retraso);
+                ganancia.gain.linearRampToValueAtTime(0.25, ahora + retraso + 0.02);
+                ganancia.gain.exponentialRampToValueAtTime(0.001, ahora + retraso + 0.3);
+                osc.connect(ganancia);
+                ganancia.connect(contextoAlarma.destination);
+                osc.start(ahora + retraso);
+                osc.stop(ahora + retraso + 0.35);
+            });
+        }
+
+        // Notificación del sistema, además del sonido y el modal (si el
+        // navegador lo permite; no todos los entornos lo soportan).
+        if ('Notification' in window && Notification.permission === 'default') {
+            document.addEventListener('click', () => {
+                if (Notification.permission === 'default') Notification.requestPermission();
+            }, { once: true });
+        }
+
+        // Usamos el Service Worker para mostrar la notificación en vez de
+        // "new Notification()" directo: en Android, las PWA instaladas
+        // muestran notificaciones del sistema de forma mucho más confiable
+        // a través del Service Worker (incluso con la pantalla apagada),
+        // que con el objeto Notification de la página normal.
+        function mostrarNotificacionSistema(titulo) {
+            if (!('Notification' in window) || Notification.permission !== 'granted') return;
+
+            // Vibración además del sonido, para llamar la atención aunque
+            // el celular esté en silencio o bajo volumen.
+            if ('vibrate' in navigator) {
+                navigator.vibrate([300, 150, 300, 150, 300]);
+            }
+
+            const opciones = {
+                body: titulo,
+                icon: 'icon-192.png',
+                badge: 'icon-192.png',
+                vibrate: [300, 150, 300, 150, 300],
+                requireInteraction: true, // se queda visible hasta que la toques
+                tag: 'ferreteria8a-recordatorio',
+                renotify: true
+            };
+
+            if (navigator.serviceWorker && navigator.serviceWorker.ready) {
+                navigator.serviceWorker.ready
+                    .then((registro) => registro.showNotification('⏰ Ferretería 8A - Recordatorio', opciones))
+                    .catch(() => {
+                        try { new Notification('⏰ Ferretería 8A - Recordatorio', opciones); } catch (e) { /* no-op */ }
+                    });
+            } else {
+                try { new Notification('⏰ Ferretería 8A - Recordatorio', opciones); } catch (e) { /* no-op */ }
+            }
+        }
+
+        // Cuando la app vuelve a primer plano (se desbloquea el celular o
+        // se cambia de pestaña de regreso), revisamos de inmediato si algo
+        // venció mientras estaba en segundo plano, en vez de esperar hasta
+        // el próximo "tick" del setInterval de 1 segundo.
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible') revisarAlarmasVencidas();
+        });
+        window.addEventListener('focus', revisarAlarmasVencidas);
+
+        formularioTrabajo.addEventListener('submit', (e) => {
+            e.preventDefault();
+            prepararContextoAlarma();
+
+            const titulo = document.getElementById('titulo-trabajo').value.trim();
+            const fechaValor = document.getElementById('fecha-trabajo').value;
+            if (!titulo || !fechaValor) return;
+
+            trabajosPendientes.push({
+                id: Date.now(),
+                titulo: titulo,
+                fechaLimite: new Date(fechaValor).getTime(),
+                notificado: false,
+                completado: false,
+                archivos: [...archivosSeleccionadosTrabajo]
+            });
+
+            guardarTrabajos();
+            renderizarTrabajos();
+            formularioTrabajo.reset();
+            vistaPreviaTrabajo.innerHTML = '';
+            archivosSeleccionadosTrabajo = [];
+        });
+
+        function formatearTiempoRestante(ms) {
+            if (ms <= 0) return '¡Es la hora!';
+            const totalSeg = Math.floor(ms / 1000);
+            const dias = Math.floor(totalSeg / 86400);
+            const horas = Math.floor((totalSeg % 86400) / 3600);
+            const minutos = Math.floor((totalSeg % 3600) / 60);
+            const segundos = totalSeg % 60;
+
+            if (dias > 0) return `Faltan ${dias}d ${horas}h`;
+            if (horas > 0) return `Faltan ${horas}h ${minutos}m`;
+            if (minutos > 0) return `Faltan ${minutos}m ${segundos}s`;
+            return `Faltan ${segundos}s`;
+        }
+
+        function renderizarTrabajos() {
+            if (trabajosPendientes.length === 0) {
+                listaTrabajos.innerHTML = '<p class="sin-trabajos">No tienes trabajos pendientes registrados 🗒️</p>';
+                return;
+            }
+
+            // los más próximos a vencer primero; los completados al final
+            const ordenados = [...trabajosPendientes].sort((a, b) => {
+                if (a.completado !== b.completado) return a.completado ? 1 : -1;
+                return a.fechaLimite - b.fechaLimite;
+            });
+
+            listaTrabajos.innerHTML = ordenados.map(t => {
+                const restante = t.fechaLimite - Date.now();
+                const vencido = !t.completado && restante <= 0;
+                const fechaLegible = new Date(t.fechaLimite).toLocaleString('es-DO');
+                return `
+                    <div class="item-trabajo ${vencido ? 'vencido' : ''} ${t.completado ? 'completado' : ''}" id="trabajo-${t.id}">
+                        <div class="info-trabajo">
+                            <span class="titulo-trabajo">${t.titulo}</span>
+                            <span class="fecha-limite-trabajo">📅 ${fechaLegible}</span>
+                            ${!t.completado ? `<span class="contador-trabajo" data-id="${t.id}">${formatearTiempoRestante(restante)}</span>` : '<span class="contador-trabajo">✅ Completado</span>'}
+                            ${renderizarHtmlArchivosAdjuntos(t.archivos)}
+                        </div>
+                        <div class="acciones-trabajo">
+                            ${!t.completado ? `<button type="button" class="btn-accion btn-editar" onclick="completarTrabajo(${t.id})">✅ Completar</button>` : ''}
+                            <button type="button" class="btn-accion btn-eliminar" onclick="eliminarTrabajo(${t.id})">🗑️ Eliminar</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            habilitarZoomEnContenedor(listaTrabajos);
+        }
+
+        function completarTrabajo(id) {
+            const trabajo = trabajosPendientes.find(t => t.id === id);
+            if (trabajo) trabajo.completado = true;
+            guardarTrabajos();
+            renderizarTrabajos();
+        }
+
+        function eliminarTrabajo(id) {
+            if (confirm('¿Eliminar este trabajo pendiente?')) {
+                trabajosPendientes = trabajosPendientes.filter(t => t.id !== id);
+                guardarTrabajos();
+                renderizarTrabajos();
+            }
+        }
+
+        // --- Notas: formulario, renderizado y acciones ---
+        const formularioNota = document.getElementById('formulario-nota');
+        const textoNotaInput = document.getElementById('texto-nota');
+        const listaNotas = document.getElementById('lista-notas');
+        const btnCancelarEdicionNota = document.getElementById('btn-cancelar-edicion-nota');
+        const entradaArchivosNota = document.getElementById('entrada-archivos-nota');
+        const areaArrastrarNota = document.getElementById('area-arrastrar-nota');
+        const vistaPreviaNota = document.getElementById('vista-previa-nota');
+        const btnTomarFotoNota = document.getElementById('btn-tomar-foto-nota');
+        const entradaCamaraNota = document.getElementById('entrada-camara-nota');
+        let archivosSeleccionadosNota = [];
+
+        // ---- Tomar foto directamente con la cámara del celular ----
+        btnTomarFotoNota.addEventListener('click', () => entradaCamaraNota.click());
+        entradaCamaraNota.addEventListener('change', (e) => {
+            procesarArchivosNota(e.target.files);
+            entradaCamaraNota.value = '';
+        });
+
+        // ---- Subida de fotos (clic, arrastrar y soltar) ----
+        areaArrastrarNota.addEventListener('click', () => entradaArchivosNota.click());
+        entradaArchivosNota.addEventListener('change', (e) => procesarArchivosNota(e.target.files));
+
+        areaArrastrarNota.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            areaArrastrarNota.style.backgroundColor = 'rgba(0, 255, 65, 0.12)';
+        });
+        areaArrastrarNota.addEventListener('dragleave', () => {
+            areaArrastrarNota.style.backgroundColor = '';
+        });
+        areaArrastrarNota.addEventListener('drop', (e) => {
+            e.preventDefault();
+            areaArrastrarNota.style.backgroundColor = '';
+            if (e.dataTransfer.files) procesarArchivosNota(e.dataTransfer.files);
+        });
+
+        function procesarArchivosNota(archivos) {
+            for (const archivo of archivos) {
+                const tamanoMB = archivo.size / (1024 * 1024);
+                if (tamanoMB > LIMITE_AVISO_MB) {
+                    const continuar = confirm(
+                        '"' + archivo.name + '" pesa ' + tamanoMB.toFixed(1) + ' MB. ¿Deseas continuar de todas formas?'
+                    );
+                    if (!continuar) continue;
+                }
+                const lector = new FileReader();
+                lector.onload = function(e) {
+                    archivosSeleccionadosNota.push({
+                        id: generarIdArchivo(),
+                        nombre: archivo.name,
+                        tipo: archivo.type,
+                        datos: e.target.result
+                    });
+                    renderizarVistaPreviaNota();
+                };
+                lector.readAsDataURL(archivo);
+            }
+        }
+
+        function renderizarVistaPreviaNota() {
+            vistaPreviaNota.innerHTML = '';
+            archivosSeleccionadosNota.forEach(archivo => {
+                const div = document.createElement('div');
+                div.className = 'item-vista';
+                div.dataset.id = archivo.id;
+                div.innerHTML = '<img src="' + archivo.datos + '" alt="' + archivo.nombre + '">' +
+                    '<div class="nombre-archivo">' + archivo.nombre + '</div>' +
+                    '<button type="button" class="btn-quitar" title="Quitar">×</button>';
+                div.querySelector('.btn-quitar').addEventListener('click', () => {
+                    archivosSeleccionadosNota = archivosSeleccionadosNota.filter(a => a.id !== archivo.id);
+                    renderizarVistaPreviaNota();
+                });
+                vistaPreviaNota.appendChild(div);
+            });
+        }
+
+        function renderizarNotas() {
+            if (notas.length === 0) {
+                listaNotas.innerHTML = '<p class="sin-notas">No tienes notas guardadas 🗒️</p>';
+                return;
+            }
+
+            // más recientes primero
+            const ordenadas = [...notas].sort((a, b) => b.actualizadaEn - a.actualizadaEn);
+
+            listaNotas.innerHTML = ordenadas.map(n => `
+                <div class="item-nota" id="nota-${n.id}">
+                    <div style="flex:1;min-width:200px;">
+                        <span class="texto-nota">${escaparHtml(n.texto)}</span>
+                        <span class="fecha-nota">🕒 ${new Date(n.actualizadaEn).toLocaleString('es-DO')}</span>
+                        ${renderizarHtmlArchivosAdjuntos(n.archivos)}
+                    </div>
+                    <div class="acciones-nota">
+                        <button type="button" class="btn-accion btn-editar" onclick="editarNota(${n.id})">✏️ Editar</button>
+                        <button type="button" class="btn-accion btn-eliminar" onclick="eliminarNota(${n.id})">🗑️ Eliminar</button>
+                    </div>
+                </div>
+            `).join('');
+
+            habilitarZoomEnContenedor(listaNotas);
+        }
+
+        // Evita que el texto de la nota rompa el HTML si el usuario escribe
+        // símbolos como < > & (se muestran tal cual, en vez de ejecutarse).
+        function escaparHtml(texto) {
+            const div = document.createElement('div');
+            div.textContent = texto;
+            return div.innerHTML;
+        }
+
+        formularioNota.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const texto = textoNotaInput.value.trim();
+            if (!texto) return;
+
+            if (idNotaEnEdicion !== null) {
+                const nota = notas.find(n => n.id === idNotaEnEdicion);
+                if (nota) {
+                    nota.texto = texto;
+                    nota.actualizadaEn = Date.now();
+                    nota.archivos = [...archivosSeleccionadosNota];
+                }
+                cancelarEdicionNota();
+            } else {
+                notas.push({
+                    id: Date.now(),
+                    texto: texto,
+                    actualizadaEn: Date.now(),
+                    archivos: [...archivosSeleccionadosNota]
+                });
+            }
+
+            archivosSeleccionadosNota = [];
+            renderizarVistaPreviaNota();
+            guardarNotas();
+            renderizarNotas();
+            formularioNota.reset();
+        });
+
+        function editarNota(id) {
+            const nota = notas.find(n => n.id === id);
+            if (!nota) return;
+            idNotaEnEdicion = id;
+            textoNotaInput.value = nota.texto;
+            textoNotaInput.focus();
+            archivosSeleccionadosNota = (nota.archivos || []).map(arc => ({ ...arc, id: arc.id || generarIdArchivo() }));
+            renderizarVistaPreviaNota();
+            formularioNota.querySelector('button[type="submit"]').textContent = '💾 Guardar cambios';
+            btnCancelarEdicionNota.style.display = 'inline-block';
+            formularioNota.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        function cancelarEdicionNota() {
+            idNotaEnEdicion = null;
+            formularioNota.reset();
+            archivosSeleccionadosNota = [];
+            renderizarVistaPreviaNota();
+            formularioNota.querySelector('button[type="submit"]').textContent = '➕ Agregar nota';
+            btnCancelarEdicionNota.style.display = 'none';
+        }
+        btnCancelarEdicionNota.addEventListener('click', cancelarEdicionNota);
+
+        function eliminarNota(id) {
+            if (confirm('¿Eliminar esta nota?')) {
+                notas = notas.filter(n => n.id !== id);
+                guardarNotas();
+                renderizarNotas();
+            }
+        }
+
+        renderizarNotas();
+
+        function dispararAlarma(trabajo) {
+            idTrabajoEnAlarma = trabajo.id;
+            textoModalAlarma.textContent = trabajo.titulo;
+            modalAlarma.classList.add('activo');
+            modalAlarma.setAttribute('aria-hidden', 'false');
+            sonarBeepAlarma();
+            mostrarNotificacionSistema(trabajo.titulo);
+        }
+
+        btnCompletarAlarma.addEventListener('click', () => {
+            if (idTrabajoEnAlarma !== null) completarTrabajo(idTrabajoEnAlarma);
+            cerrarModalAlarma();
+        });
+
+        btnPosponerAlarma.addEventListener('click', () => {
+            const trabajo = trabajosPendientes.find(t => t.id === idTrabajoEnAlarma);
+            if (trabajo) {
+                trabajo.fechaLimite = Date.now() + 10 * 60 * 1000;
+                trabajo.notificado = false;
+                guardarTrabajos();
+                renderizarTrabajos();
+            }
+            cerrarModalAlarma();
+        });
+
+        btnCerrarAlarma.addEventListener('click', cerrarModalAlarma);
+
+        function cerrarModalAlarma() {
+            modalAlarma.classList.remove('activo');
+            modalAlarma.setAttribute('aria-hidden', 'true');
+            idTrabajoEnAlarma = null;
+        }
+
+        // Revisa si algún trabajo ya llegó (o pasó) su hora límite y no se ha
+        // avisado todavía. Se llama tanto desde el ciclo de cada segundo como
+        // apenas la app vuelve a primer plano, para que la alarma salte de
+        // inmediato al desbloquear el celular en vez de esperar hasta el
+        // siguiente tick.
+        function revisarAlarmasVencidas() {
+            let huboVencimientoNuevo = false;
+
+            trabajosPendientes.forEach(t => {
+                if (!t.completado && !t.notificado && Date.now() >= t.fechaLimite) {
+                    t.notificado = true;
+                    huboVencimientoNuevo = true;
+                    dispararAlarma(t);
+                }
+            });
+
+            if (huboVencimientoNuevo) guardarTrabajos();
+        }
+
+        // Revisa cada segundo si algún trabajo llegó a su hora, y refresca
+        // los contadores en pantalla sin tener que re-dibujar toda la lista.
+        // Nota: mientras la pantalla del celular está bloqueada, el navegador
+        // pausa este temporizador para ahorrar batería (limitación del propio
+        // sistema operativo, no de la app) — por eso además revisamos apenas
+        // se desbloquea, con revisarAlarmasVencidas() en visibilitychange/focus.
+        setInterval(() => {
+            revisarAlarmasVencidas();
+
+            listaTrabajos.querySelectorAll('.contador-trabajo[data-id]').forEach(span => {
+                const t = trabajosPendientes.find(tr => tr.id === Number(span.dataset.id));
+                if (!t) return;
+                const restante = t.fechaLimite - Date.now();
+                span.textContent = formatearTiempoRestante(restante);
+                const contenedor = document.getElementById('trabajo-' + t.id);
+                if (contenedor && restante <= 0) contenedor.classList.add('vencido');
+            });
+        }, 1000);
+
+        renderizarTrabajos();
+
+        const formulario = document.getElementById('formulario-registro');
+        const listaRegistros = document.getElementById('lista-registros');
+        const buscadorMatrix = document.getElementById('buscador-matrix');
+        const filtroGlobal = document.getElementById('filtro-global');
+        const entradaArchivos = document.getElementById('entrada-archivos');
+        const areaArrastrar = document.getElementById('area-arrastrar');
+        const vistaPrevia = document.getElementById('vista-previa');
+        const btnGuardar = document.querySelector('.btn-primario');
+        const btnCancelarEdicion = document.getElementById('btn-cancelar-edicion');
+
+        const lienzo = document.getElementById('lienzo-matrix');
+        const ctx = lienzo.getContext('2d');
+
+        let columnas = [];
+        let anchoLetra = 16;
+
+        function calcularAnchoLetra() {
+            const ancho = window.innerWidth;
+            if (ancho <= 480) return 12;
+            if (ancho <= 768) return 14;
+            return 16;
+        }
+
+        function ajustarLienzo() {
+            const dpr = window.devicePixelRatio || 1;
+            const anchoCss = window.innerWidth;
+            const altoCss = window.innerHeight;
+
+            lienzo.style.width = anchoCss + 'px';
+            lienzo.style.height = altoCss + 'px';
+            lienzo.width = anchoCss * dpr;
+            lienzo.height = altoCss * dpr;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            anchoLetra = calcularAnchoLetra();
+            const cantidadColumnas = Math.floor(anchoCss / anchoLetra);
+
+            columnas = new Array(cantidadColumnas).fill(0).map(() => Math.random() * -50);
+        }
+
+        ajustarLienzo();
+
+        let temporizadorResize;
+        window.addEventListener('resize', () => {
+            clearTimeout(temporizadorResize);
+            temporizadorResize = setTimeout(ajustarLienzo, 150);
+        });
+
+        // Caracteres de la lluvia: ahora solo F, 8 y A (Ferretería 8A)
+        const CARACTERES_LLUVIA = ['F', '8', 'A'];
+
+        function animacionMatrix() {
+            const anchoCss = window.innerWidth;
+            const altoCss = window.innerHeight;
+
+            ctx.fillStyle = 'rgba(5, 5, 5, 0.12)';
+            ctx.fillRect(0, 0, anchoCss, altoCss);
+
+            ctx.font = anchoLetra + 'px monospace';
+            ctx.shadowBlur = 0;
+
+            for (let i = 0; i < columnas.length; i++) {
+                const texto = CARACTERES_LLUVIA[Math.floor(Math.random() * CARACTERES_LLUVIA.length)];
+                const x = i * anchoLetra;
+                const y = columnas[i] * anchoLetra;
+
+                ctx.fillStyle = '#00ff41';
+                ctx.fillText(texto, x, y);
+
+                if (columnas[i] * anchoLetra > altoCss && Math.random() > 0.97) {
+                    columnas[i] = 0;
+                }
+                columnas[i] += 0.8;
+            }
+        }
+        setInterval(animacionMatrix, 45);
+
+
+        const btnAudio = document.getElementById('btn-audio');
+        let contextoAudio = null;
+        let sonidoActivo = false;
+        let nodosProgramados = [];
+        let idIntervaloPulso = null;
+
+        function crearContextoAudio() {
+            if (!contextoAudio) {
+                contextoAudio = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            return contextoAudio;
+        }
+
+        // Sonido ambiental épico tipo tambores/canto tribal — composición original
+        // generada con Web Audio API (no se usa audio de ninguna película, por derechos de autor).
+
+        function reproducirTambor(tiempo, volumen, acentuado) {
+            // Golpe de tambor grave: ruido filtrado + caída rápida de tono
+            const bufferRuido = contextoAudio.createBuffer(1, contextoAudio.sampleRate * 0.25, contextoAudio.sampleRate);
+            const datos = bufferRuido.getChannelData(0);
+            for (let i = 0; i < datos.length; i++) {
+                datos[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / datos.length, 2);
+            }
+            const fuenteRuido = contextoAudio.createBufferSource();
+            fuenteRuido.buffer = bufferRuido;
+
+            const filtroRuido = contextoAudio.createBiquadFilter();
+            filtroRuido.type = 'bandpass';
+            filtroRuido.frequency.value = acentuado ? 160 : 120;
+            filtroRuido.Q.value = 0.8;
+
+            const gananciaRuido = contextoAudio.createGain();
+            gananciaRuido.gain.setValueAtTime(volumen, tiempo);
+            gananciaRuido.gain.exponentialRampToValueAtTime(0.001, tiempo + 0.22);
+
+            fuenteRuido.connect(filtroRuido);
+            filtroRuido.connect(gananciaRuido);
+            gananciaRuido.connect(contextoAudio.destination);
+            fuenteRuido.start(tiempo);
+
+            // Cuerpo tonal grave del golpe
+            const osc = contextoAudio.createOscillator();
+            const gananciaOsc = contextoAudio.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(acentuado ? 95 : 75, tiempo);
+            osc.frequency.exponentialRampToValueAtTime(40, tiempo + 0.2);
+            gananciaOsc.gain.setValueAtTime(volumen * 0.9, tiempo);
+            gananciaOsc.gain.exponentialRampToValueAtTime(0.001, tiempo + 0.25);
+            osc.connect(gananciaOsc);
+            gananciaOsc.connect(contextoAudio.destination);
+            osc.start(tiempo);
+            osc.stop(tiempo + 0.3);
+        }
+
+        function reproducirCanto(tiempo, frecuencia, volumen, duracion) {
+            // Tono tipo "canto" grupal con vibrato, sin letra ni melodía protegida
+            const osc = contextoAudio.createOscillator();
+            const vibrato = contextoAudio.createOscillator();
+            const gananciaVibrato = contextoAudio.createGain();
+            const ganancia = contextoAudio.createGain();
+            const filtro = contextoAudio.createBiquadFilter();
+
+            filtro.type = 'bandpass';
+            filtro.frequency.value = frecuencia * 2;
+            filtro.Q.value = 1.5;
+
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(frecuencia, tiempo);
+
+            vibrato.frequency.value = 5.5;
+            gananciaVibrato.gain.value = 6;
+            vibrato.connect(gananciaVibrato);
+            gananciaVibrato.connect(osc.frequency);
+
+            ganancia.gain.setValueAtTime(0, tiempo);
+            ganancia.gain.linearRampToValueAtTime(volumen, tiempo + 0.04);
+            ganancia.gain.exponentialRampToValueAtTime(0.001, tiempo + duracion);
+
+            osc.connect(filtro);
+            filtro.connect(ganancia);
+            ganancia.connect(contextoAudio.destination);
+
+            vibrato.start(tiempo);
+            osc.start(tiempo);
+            vibrato.stop(tiempo + duracion + 0.05);
+            osc.stop(tiempo + duracion + 0.05);
+        }
+
+        function iniciarDroneGrave() {
+            const osc = contextoAudio.createOscillator();
+            const ganancia = contextoAudio.createGain();
+
+            osc.type = 'sine';
+            osc.frequency.value = 48;
+
+            ganancia.gain.value = 0.04;
+
+            osc.connect(ganancia);
+            ganancia.connect(contextoAudio.destination);
+            osc.start();
+
+            nodosProgramados.push(osc);
+        }
+
+        // Patrón rítmico tipo llamada-y-respuesta: golpes de tambor con acentos,
+        // y un "canto" grupal cada cierto número de compases.
+        const patronTambor = [1, 0, 1, 0, 1, 1, 0, 2]; // 0=silencio, 1=golpe, 2=golpe acentuado
+        const notasCanto = [196, 220, 247];
+        let pasoActual = 0;
+
+        function programarSecuencia() {
+            const ahora = contextoAudio.currentTime;
+            const golpe = patronTambor[pasoActual % patronTambor.length];
+
+            if (golpe === 1) {
+                reproducirTambor(ahora, 0.16, false);
+            } else if (golpe === 2) {
+                reproducirTambor(ahora, 0.26, true);
+                const nota = notasCanto[Math.floor(pasoActual / patronTambor.length) % notasCanto.length];
+                reproducirCanto(ahora, nota, 0.07, 0.5);
+            }
+
+            pasoActual++;
+        }
+
+        function iniciarAudio() {
+            crearContextoAudio();
+            if (contextoAudio.state === 'suspended') {
+                contextoAudio.resume();
+            }
+            iniciarDroneGrave();
+            idIntervaloPulso = setInterval(programarSecuencia, 260);
+            sonidoActivo = true;
+            btnAudio.textContent = '🔊';
+            btnAudio.classList.add('activo');
+            btnAudio.title = 'Silenciar sonido épico';
+        }
+
+        function detenerAudio() {
+            if (idIntervaloPulso) {
+                clearInterval(idIntervaloPulso);
+                idIntervaloPulso = null;
+            }
+            nodosProgramados.forEach(nodo => {
+                try { nodo.stop(); } catch (e) {}
+            });
+            nodosProgramados = [];
+            sonidoActivo = false;
+            btnAudio.textContent = '🔇';
+            btnAudio.classList.remove('activo');
+            btnAudio.title = 'Activar sonido épico';
+        }
+
+        btnAudio.addEventListener('click', () => {
+            if (sonidoActivo) {
+                detenerAudio();
+            } else {
+                iniciarAudio();
+            }
+        });
+
+        renderizarRegistros();
+
+        areaArrastrar.addEventListener('click', () => entradaArchivos.click());
+        entradaArchivos.addEventListener('change', manejarArchivos);
+
+        areaArrastrar.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            areaArrastrar.style.backgroundColor = 'rgba(0, 255, 65, 0.12)';
+        });
+
+        areaArrastrar.addEventListener('dragleave', () => {
+            areaArrastrar.style.backgroundColor = '';
+        });
+
+        areaArrastrar.addEventListener('drop', (e) => {
+            e.preventDefault();
+            areaArrastrar.style.backgroundColor = '';
+            if (e.dataTransfer.files) {
+                procesarArchivos(e.dataTransfer.files);
+            }
+        });
+
+        function manejarArchivos(e) {
+            procesarArchivos(e.target.files);
+        }
+
+        const LIMITE_AVISO_MB = 15;
+
+        function generarIdArchivo() {
+            return 'arc_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
+        }
+
+        function procesarArchivos(archivos) {
+            for (const archivo of archivos) {
+                const tamanoMB = archivo.size / (1024 * 1024);
+                if (tamanoMB > LIMITE_AVISO_MB) {
+                    const continuar = confirm(
+                        '"' + archivo.name + '" pesa ' + tamanoMB.toFixed(1) + ' MB.\n\n' +
+                        'Los videos grandes pueden no guardarse porque el almacenamiento del navegador es limitado. ' +
+                        'Si falla al guardar, prueba con un video más corto o de menor calidad.\n\n' +
+                        '¿Deseas continuar de todas formas?'
+                    );
+                    if (!continuar) continue;
+                }
+                const lector = new FileReader();
+                lector.onload = function(e) {
+                    const archivoGuardado = {
+                        id: generarIdArchivo(),
+                        nombre: archivo.name,
+                        tipo: archivo.type,
+                        datos: e.target.result
+                    };
+                    archivosSeleccionados.push(archivoGuardado);
+                    renderizarVistaPrevia();
+                };
+                lector.readAsDataURL(archivo);
+            }
+        }
+
+        // Vuelve a dibujar toda la vista previa a partir de archivosSeleccionados.
+        // Se usa así (en vez de ir agregando items sueltos) para que renombrar,
+        // reemplazar o quitar un archivo sea simple y siempre quede consistente.
+        function renderizarVistaPrevia() {
+            vistaPrevia.innerHTML = '';
+            archivosSeleccionados.forEach(archivo => crearItemVistaPrevia(archivo));
+        }
+
+        function crearItemVistaPrevia(archivo) {
+            if (!archivo.id) archivo.id = generarIdArchivo();
+
+            const div = document.createElement('div');
+            div.className = 'item-vista';
+            div.dataset.id = archivo.id;
+
+            let contenido = '';
+            if (archivo.tipo.startsWith('image/')) {
+                contenido = '<img src="' + archivo.datos + '" alt="' + archivo.nombre + '">';
+            } else if (archivo.tipo.startsWith('video/')) {
+                contenido = '<video src="' + archivo.datos + '" style="width:80px;height:80px;object-fit:cover;border-radius:6px;border:2px solid var(--acento);" muted playsinline></video>';
+            } else {
+                contenido = '<div style="width:80px;height:80px;background:var(--gris);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:2rem;color:var(--acento);">📄</div>';
+            }
+
+            div.innerHTML = contenido +
+                '<div class="nombre-archivo">' + archivo.nombre + '</div>' +
+                '<div class="acciones-item-vista">' +
+                    '<button type="button" class="btn-renombrar-item" title="Renombrar">✏️</button>' +
+                    '<button type="button" class="btn-reemplazar-item" title="Reemplazar archivo">🔄</button>' +
+                '</div>' +
+                '<button type="button" class="btn-quitar" title="Quitar">×</button>';
+
+            div.querySelector('.btn-quitar').addEventListener('click', () => {
+                archivosSeleccionados = archivosSeleccionados.filter(a => a.id !== archivo.id);
+                renderizarVistaPrevia();
+            });
+
+            div.querySelector('.btn-renombrar-item').addEventListener('click', () => {
+                const nuevoNombre = prompt('Nuevo nombre para el archivo:', archivo.nombre);
+                if (nuevoNombre && nuevoNombre.trim()) {
+                    archivo.nombre = nuevoNombre.trim();
+                    renderizarVistaPrevia();
+                }
+            });
+
+            div.querySelector('.btn-reemplazar-item').addEventListener('click', () => {
+                const inputTemporal = document.createElement('input');
+                inputTemporal.type = 'file';
+                inputTemporal.accept = archivo.tipo.startsWith('video/')
+                    ? 'video/*'
+                    : (archivo.tipo.startsWith('image/') ? 'image/*' : '*/*');
+                inputTemporal.addEventListener('change', () => {
+                    const nuevoArchivo = inputTemporal.files[0];
+                    if (!nuevoArchivo) return;
+                    const lector = new FileReader();
+                    lector.onload = (e) => {
+                        archivo.nombre = nuevoArchivo.name;
+                        archivo.tipo = nuevoArchivo.type;
+                        archivo.datos = e.target.result;
+                        renderizarVistaPrevia();
+                    };
+                    lector.readAsDataURL(nuevoArchivo);
+                });
+                inputTemporal.click();
+            });
+
+            vistaPrevia.appendChild(div);
+        }
+
+        formulario.addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            const tipo = document.getElementById('tipo-registro').value;
+            const titulo = document.getElementById('titulo').value;
+            const descripcion = document.getElementById('descripcion').value;
+
+            if (idEnEdicion !== null) {
+                const reg = registros.find(r => r.id === idEnEdicion);
+                if (reg) {
+                    reg.tipo = tipo;
+                    reg.titulo = titulo;
+                    reg.descripcion = descripcion;
+                    reg.archivos = [...archivosSeleccionados];
+                    reg.fecha = reg.fecha + ' (corregido ' + new Date().toLocaleString('es-DO') + ')';
+                }
+                cancelarEdicion();
+            } else {
+                const nuevoRegistro = {
+                    id: Date.now(),
+                    fecha: new Date().toLocaleString('es-DO'),
+                    tipo, titulo, descripcion,
+                    archivos: [...archivosSeleccionados]
+                };
+                registros.unshift(nuevoRegistro);
+
+                formulario.reset();
+                vistaPrevia.innerHTML = '';
+                archivosSeleccionados = [];
+            }
+
+            renderizarRegistros();
+        });
+
+        const btnVerResultados = document.getElementById('btn-ver-resultados');
+        const btnVerResultadosEquipos = document.getElementById('btn-ver-resultados-equipos');
+
+        buscadorMatrix.addEventListener('input', () => {
+            renderizarRegistros();
+            renderizarEquipos();
+
+            const texto = buscadorMatrix.value.trim();
+
+            const cantidadRegistros = listaRegistros.querySelectorAll('.tarjeta-registro').length;
+            btnVerResultados.style.display = texto === '' ? 'none' : 'inline-block';
+            btnVerResultados.textContent = `Ver ${cantidadRegistros} registro${cantidadRegistros === 1 ? '' : 's'} →`;
+
+            const cantidadEquipos = listaEquipos.querySelectorAll('.tarjeta-registro').length;
+            btnVerResultadosEquipos.style.display = texto === '' ? 'none' : 'inline-block';
+            btnVerResultadosEquipos.textContent = `Ver ${cantidadEquipos} equipo${cantidadEquipos === 1 ? '' : 's'} →`;
+        });
+
+        btnVerResultados.addEventListener('click', () => {
+            mostrarModulo('modulo-registros');
+            const primeraTarjeta = listaRegistros.querySelector('.tarjeta-registro');
+            if (primeraTarjeta) {
+                primeraTarjeta.classList.add('resaltada');
+                setTimeout(() => primeraTarjeta.classList.remove('resaltada'), 1600);
+            }
+        });
+
+        btnVerResultadosEquipos.addEventListener('click', () => {
+            mostrarModulo('modulo-equipos');
+            const primeraTarjeta = listaEquipos.querySelector('.tarjeta-registro');
+            if (primeraTarjeta) {
+                primeraTarjeta.classList.add('resaltada');
+                setTimeout(() => primeraTarjeta.classList.remove('resaltada'), 1600);
+            }
+        });
+
+        filtroGlobal.addEventListener('change', renderizarRegistros);
+
+        // ---- Funciones reutilizables de adjuntos (usadas por Registros y por Equipos) ----
+        function renderizarHtmlArchivosAdjuntos(archivos) {
+            if (!archivos || archivos.length === 0) return '';
+            return `<div class="archivos-adjuntos">
+                ${archivos.map(arc => {
+                    if (arc.tipo && arc.tipo.startsWith('image/')) {
+                        return `<img src="${arc.datos}" alt="${arc.nombre}" class="imagen-adjunta">`;
+                    } else if (arc.tipo && arc.tipo.startsWith('video/')) {
+                        return `<div class="video-adjunto-contenedor" data-src="${arc.datos}">
+                            <video src="${arc.datos}" muted playsinline preload="metadata"></video>
+                            <span class="icono-play-video">▶</span>
+                            <button type="button" class="btn-ampliar-video">🔍 Ampliar</button>
+                        </div>`;
+                    } else {
+                        return `<a href="${arc.datos}" download="${arc.nombre}" class="archivo-adjunto" onclick="event.preventDefault(); descargarArchivoAdjunto(this.href, this.download);">📎 ${arc.nombre}</a>`;
+                    }
+                }).join('')}
+            </div>`;
+        }
+
+        // Fuerza la descarga real del archivo en vez de abrirlo en el navegador.
+        // El atributo "download" no siempre funciona con datos en base64 en
+        // navegadores móviles, así que lo convertimos a un Blob real.
+        function descargarArchivoAdjunto(dataUri, nombreArchivo) {
+            fetch(dataUri)
+                .then(res => res.blob())
+                .then(blob => {
+                    const url = URL.createObjectURL(blob);
+                    const enlace = document.createElement('a');
+                    enlace.href = url;
+                    enlace.download = nombreArchivo;
+                    document.body.appendChild(enlace);
+                    enlace.click();
+                    document.body.removeChild(enlace);
+                    setTimeout(() => URL.revokeObjectURL(url), 2000);
+                })
+                .catch(() => {
+                    // Si algo falla, al menos intentamos el método normal como respaldo.
+                    const enlace = document.createElement('a');
+                    enlace.href = dataUri;
+                    enlace.download = nombreArchivo;
+                    enlace.click();
+                });
+        }
+
+        function habilitarZoomEnContenedor(contenedor) {
+            contenedor.querySelectorAll('.imagen-adjunta').forEach(img => {
+                img.addEventListener('click', () => abrirZoom(img.src));
+            });
+            contenedor.querySelectorAll('.video-adjunto-contenedor').forEach(cont => {
+                const boton = cont.querySelector('.btn-ampliar-video');
+                const video = cont.querySelector('video');
+                const abrir = () => abrirZoomVideo(cont.dataset.src);
+                if (boton) boton.addEventListener('click', abrir);
+                if (video) video.addEventListener('click', abrir);
+            });
+        }
+
+        function renderizarRegistros() {
+            guardarRegistros();
+            const textoBusqueda = buscadorMatrix.value.toLowerCase();
+            const tipoSeleccionado = filtroGlobal.value;
+
+            const registrosFiltrados = registros.filter(reg => {
+                const coincideTexto = reg.titulo.toLowerCase().includes(textoBusqueda) || reg.descripcion.toLowerCase().includes(textoBusqueda);
+                const coincideTipo = tipoSeleccionado === 'todos' || reg.tipo === tipoSeleccionado;
+                return coincideTexto && coincideTipo;
+            });
+
+            if (registrosFiltrados.length === 0) {
+                listaRegistros.innerHTML = '<p class="sin-registros">No se encontraron registros que coincidan con tu búsqueda 📭</p>';
+                return;
+            }
+
+            listaRegistros.innerHTML = registrosFiltrados.map(reg => `
+                <div class="tarjeta-registro" id="tarjeta-${reg.id}">
+                    <div class="cabecera-tarjeta">
+                        <span class="etiqueta-tipo ${reg.tipo}">${reg.tipo.toUpperCase()}</span>
+                        <span class="fecha-registro">📅 ${reg.fecha}</span>
+                    </div>
+                    <h3 style="margin-bottom:10px;color:var(--acento-claro)">${reg.titulo}</h3>
+                    <p class="contenido-registro">${reg.descripcion.replace(/\n/g, '<br>')}</p>
+
+                    ${renderizarHtmlArchivosAdjuntos(reg.archivos)}
+
+                    <div class="acciones-registro">
+                        <button class="btn-accion btn-editar" onclick="editarRegistro(${reg.id})">✏️ Editar</button>
+                        <button class="btn-accion btn-capturar" onclick="capturarRegistro(${reg.id})">🖨️ Captura</button>
+                        <button class="btn-accion btn-eliminar" onclick="eliminarRegistro(${reg.id})">🗑️ Eliminar</button>
+                    </div>
+                </div>
+            `).join('');
+
+            habilitarZoomEnContenedor(listaRegistros);
+        }
+
+        function eliminarRegistro(id) {
+            if (confirm('¿Seguro que quieres eliminar este registro?')) {
+                registros = registros.filter(reg => reg.id !== id);
+                if (idEnEdicion === id) cancelarEdicion();
+                renderizarRegistros();
+            }
+        }
+
+        // ---- EDICIÓN / CORRECCIÓN DE REGISTROS ----
+        let idEnEdicion = null;
+
+        function editarRegistro(id) {
+            const reg = registros.find(r => r.id === id);
+            if (!reg) return;
+
+            idEnEdicion = id;
+
+            document.getElementById('tipo-registro').value = reg.tipo;
+            document.getElementById('titulo').value = reg.titulo;
+            document.getElementById('descripcion').value = reg.descripcion;
+
+            archivosSeleccionados = reg.archivos.map(arc => ({ ...arc, id: arc.id || generarIdArchivo() }));
+            renderizarVistaPrevia();
+
+            document.querySelector('#seccion-nuevo-registro h2').textContent = '✏️ Editando Registro';
+            btnGuardar.textContent = '💾 Guardar Corrección';
+            btnCancelarEdicion.style.display = 'inline-block';
+
+            document.querySelector('#seccion-nuevo-registro').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function cancelarEdicion() {
+            idEnEdicion = null;
+            formulario.reset();
+            vistaPrevia.innerHTML = '';
+            archivosSeleccionados = [];
+            document.querySelector('#seccion-nuevo-registro h2').textContent = '📝 Nuevo Registro';
+            btnGuardar.textContent = '💾 Guardar Registro';
+            btnCancelarEdicion.style.display = 'none';
+        }
+
+        // ==========================================================
+        // CONFIGURACIONES DE EQUIPOS (impresoras, PC, escáner,
+        // teléfonos, servidores, access points)
+        // ==========================================================
+        const CLAVE_EQUIPOS = 'ferreteria8a_equipos';
+
+        function cargarEquipos() {
+            try {
+                const guardado = localStorage.getItem(CLAVE_EQUIPOS);
+                return guardado ? JSON.parse(guardado) : [];
+            } catch (e) {
+                console.warn('No se pudo leer las configuraciones de equipos:', e);
+                return [];
+            }
+        }
+
+        function guardarEquipos() {
+            try {
+                localStorage.setItem(CLAVE_EQUIPOS, JSON.stringify(equipos));
+            } catch (e) {
+                console.warn('No se pudo guardar las configuraciones de equipos:', e);
+            }
+        }
+
+        let equipos = cargarEquipos();
+        let archivosSeleccionadosEquipo = [];
+        let idEquipoEnEdicion = null;
+
+        const formularioEquipo = document.getElementById('formulario-equipo');
+        const listaEquipos = document.getElementById('lista-equipos');
+        const filtroTipoEquipo = document.getElementById('filtro-tipo-equipo');
+        const buscadorEquipos = document.getElementById('buscador-equipos');
+        const entradaArchivosEquipo = document.getElementById('entrada-archivos-equipo');
+        const areaArrastrarEquipo = document.getElementById('area-arrastrar-equipo');
+        const vistaPreviaEquipo = document.getElementById('vista-previa-equipo');
+        const btnCancelarEdicionEquipo = document.getElementById('btn-cancelar-edicion-equipo');
+        const btnTomarFotoEquipo = document.getElementById('btn-tomar-foto-equipo');
+        const entradaCamaraEquipo = document.getElementById('entrada-camara-equipo');
+
+        // ---- Tomar foto directamente con la cámara del celular ----
+        btnTomarFotoEquipo.addEventListener('click', () => entradaCamaraEquipo.click());
+        entradaCamaraEquipo.addEventListener('change', (e) => {
+            procesarArchivosEquipo(e.target.files);
+            entradaCamaraEquipo.value = '';
+        });
+
+        // ---- Subida de fotos (clic, arrastrar y soltar) ----
+        areaArrastrarEquipo.addEventListener('click', () => entradaArchivosEquipo.click());
+        entradaArchivosEquipo.addEventListener('change', (e) => procesarArchivosEquipo(e.target.files));
+
+        areaArrastrarEquipo.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            areaArrastrarEquipo.style.backgroundColor = 'rgba(0, 255, 65, 0.12)';
+        });
+        areaArrastrarEquipo.addEventListener('dragleave', () => {
+            areaArrastrarEquipo.style.backgroundColor = '';
+        });
+        areaArrastrarEquipo.addEventListener('drop', (e) => {
+            e.preventDefault();
+            areaArrastrarEquipo.style.backgroundColor = '';
+            if (e.dataTransfer.files) procesarArchivosEquipo(e.dataTransfer.files);
+        });
+
+        function procesarArchivosEquipo(archivos) {
+            for (const archivo of archivos) {
+                const tamanoMB = archivo.size / (1024 * 1024);
+                if (tamanoMB > LIMITE_AVISO_MB) {
+                    const continuar = confirm(
+                        '"' + archivo.name + '" pesa ' + tamanoMB.toFixed(1) + ' MB. ¿Deseas continuar de todas formas?'
+                    );
+                    if (!continuar) continue;
+                }
+                const lector = new FileReader();
+                lector.onload = function(e) {
+                    archivosSeleccionadosEquipo.push({
+                        id: generarIdArchivo(),
+                        nombre: archivo.name,
+                        tipo: archivo.type,
+                        datos: e.target.result
+                    });
+                    renderizarVistaPreviaEquipo();
+                };
+                lector.readAsDataURL(archivo);
+            }
+        }
+
+        function renderizarVistaPreviaEquipo() {
+            vistaPreviaEquipo.innerHTML = '';
+            archivosSeleccionadosEquipo.forEach(archivo => crearItemVistaPreviaEquipo(archivo));
+        }
+
+        function crearItemVistaPreviaEquipo(archivo) {
+            if (!archivo.id) archivo.id = generarIdArchivo();
+
+            const div = document.createElement('div');
+            div.className = 'item-vista';
+            div.dataset.id = archivo.id;
+
+            const contenido = archivo.tipo.startsWith('image/')
+                ? '<img src="' + archivo.datos + '" alt="' + archivo.nombre + '">'
+                : '<div style="width:80px;height:80px;background:var(--gris);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:2rem;color:var(--acento);">📄</div>';
+
+            div.innerHTML = contenido +
+                '<div class="nombre-archivo">' + archivo.nombre + '</div>' +
+                '<div class="acciones-item-vista">' +
+                    '<button type="button" class="btn-renombrar-item" title="Renombrar">✏️</button>' +
+                    '<button type="button" class="btn-reemplazar-item" title="Reemplazar foto">🔄</button>' +
+                '</div>' +
+                '<button type="button" class="btn-quitar" title="Quitar">×</button>';
+
+            div.querySelector('.btn-quitar').addEventListener('click', () => {
+                archivosSeleccionadosEquipo = archivosSeleccionadosEquipo.filter(a => a.id !== archivo.id);
+                renderizarVistaPreviaEquipo();
+            });
+
+            div.querySelector('.btn-renombrar-item').addEventListener('click', () => {
+                const nuevoNombre = prompt('Nuevo nombre para la foto:', archivo.nombre);
+                if (nuevoNombre && nuevoNombre.trim()) {
+                    archivo.nombre = nuevoNombre.trim();
+                    renderizarVistaPreviaEquipo();
+                }
+            });
+
+            div.querySelector('.btn-reemplazar-item').addEventListener('click', () => {
+                const inputTemporal = document.createElement('input');
+                inputTemporal.type = 'file';
+                inputTemporal.accept = 'image/*,.pdf,.doc,.docx,.xls,.xlsx';
+                inputTemporal.addEventListener('change', () => {
+                    const nuevoArchivo = inputTemporal.files[0];
+                    if (!nuevoArchivo) return;
+                    const lector = new FileReader();
+                    lector.onload = (e) => {
+                        archivo.nombre = nuevoArchivo.name;
+                        archivo.tipo = nuevoArchivo.type;
+                        archivo.datos = e.target.result;
+                        renderizarVistaPreviaEquipo();
+                    };
+                    lector.readAsDataURL(nuevoArchivo);
+                });
+                inputTemporal.click();
+            });
+
+            vistaPreviaEquipo.appendChild(div);
+        }
+
+        // ---- Guardar / actualizar configuración de equipo ----
+        formularioEquipo.addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            const tipo = document.getElementById('tipo-equipo').value;
+            const nombre = document.getElementById('nombre-equipo').value.trim();
+            const detalle = document.getElementById('detalle-equipo').value.trim();
+            if (!tipo || !nombre || !detalle) return;
+
+            if (idEquipoEnEdicion !== null) {
+                const eq = equipos.find(e => e.id === idEquipoEnEdicion);
+                if (eq) {
+                    eq.tipo = tipo;
+                    eq.nombre = nombre;
+                    eq.detalle = detalle;
+                    eq.archivos = [...archivosSeleccionadosEquipo];
+                    eq.fecha = eq.fecha + ' (corregido ' + new Date().toLocaleString('es-DO') + ')';
+                }
+                cancelarEdicionEquipo();
+            } else {
+                equipos.unshift({
+                    id: Date.now(),
+                    tipo: tipo,
+                    nombre: nombre,
+                    detalle: detalle,
+                    fecha: new Date().toLocaleString('es-DO'),
+                    archivos: [...archivosSeleccionadosEquipo]
+                });
+                formularioEquipo.reset();
+                vistaPreviaEquipo.innerHTML = '';
+                archivosSeleccionadosEquipo = [];
+            }
+
+            guardarEquipos();
+            renderizarEquipos();
+        });
+
+        function editarEquipo(id) {
+            const eq = equipos.find(e => e.id === id);
+            if (!eq) return;
+
+            idEquipoEnEdicion = id;
+
+            document.getElementById('tipo-equipo').value = eq.tipo;
+            document.getElementById('nombre-equipo').value = eq.nombre;
+            document.getElementById('detalle-equipo').value = eq.detalle;
+
+            archivosSeleccionadosEquipo = eq.archivos.map(arc => ({ ...arc, id: arc.id || generarIdArchivo() }));
+            renderizarVistaPreviaEquipo();
+
+            document.querySelector('#formulario-equipo').closest('.seccion-formulario').querySelector('h2').textContent = '✏️ Editando Configuración';
+            formularioEquipo.querySelector('.btn-primario').textContent = '💾 Guardar Corrección';
+            btnCancelarEdicionEquipo.style.display = 'inline-block';
+
+            formularioEquipo.closest('.seccion-formulario').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function cancelarEdicionEquipo() {
+            idEquipoEnEdicion = null;
+            formularioEquipo.reset();
+            vistaPreviaEquipo.innerHTML = '';
+            archivosSeleccionadosEquipo = [];
+            formularioEquipo.closest('.seccion-formulario').querySelector('h2').textContent = '🖥️ Configuraciones de Equipos';
+            formularioEquipo.querySelector('.btn-primario').textContent = '💾 Guardar Configuración';
+            btnCancelarEdicionEquipo.style.display = 'none';
+        }
+
+        btnCancelarEdicionEquipo.addEventListener('click', cancelarEdicionEquipo);
+
+        function eliminarEquipo(id) {
+            if (confirm('¿Seguro que quieres eliminar esta configuración de equipo?')) {
+                equipos = equipos.filter(e => e.id !== id);
+                if (idEquipoEnEdicion === id) cancelarEdicionEquipo();
+                guardarEquipos();
+                renderizarEquipos();
+            }
+        }
+
+        filtroTipoEquipo.addEventListener('change', renderizarEquipos);
+        buscadorEquipos.addEventListener('input', renderizarEquipos);
+
+        function renderizarEquipos() {
+            guardarEquipos();
+            const tipoSeleccionado = filtroTipoEquipo.value;
+            const textoLocal = buscadorEquipos.value.trim().toLowerCase();
+            const textoGlobal = buscadorMatrix.value.toLowerCase();
+
+            const equiposFiltrados = equipos.filter(eq => {
+                const coincideTipo = tipoSeleccionado === 'todos' || eq.tipo === tipoSeleccionado;
+                let coincideTexto;
+                if (textoLocal !== '') {
+                    // Búsqueda local: por nombre, aunque sean solo las primeras letras.
+                    coincideTexto = eq.nombre.toLowerCase().includes(textoLocal);
+                } else {
+                    coincideTexto = eq.nombre.toLowerCase().includes(textoGlobal) ||
+                        eq.detalle.toLowerCase().includes(textoGlobal) ||
+                        eq.tipo.toLowerCase().includes(textoGlobal);
+                }
+                return coincideTipo && coincideTexto;
+            });
+
+            if (equiposFiltrados.length === 0) {
+                listaEquipos.innerHTML = '<p class="sin-registros">Todavía no hay configuraciones de equipos registradas 🖥️</p>';
+                return;
+            }
+
+            listaEquipos.innerHTML = equiposFiltrados.map(eq => `
+                <div class="tarjeta-registro" id="equipo-${eq.id}">
+                    <div class="cabecera-tarjeta">
+                        <span class="etiqueta-tipo etiqueta-equipo">${eq.tipo.toUpperCase()}</span>
+                        <span class="fecha-registro">📅 ${eq.fecha}</span>
+                    </div>
+                    <h3 style="margin-bottom:10px;color:var(--acento-claro)">${eq.nombre}</h3>
+                    <p class="contenido-registro">${eq.detalle.replace(/\n/g, '<br>')}</p>
+
+                    ${renderizarHtmlArchivosAdjuntos(eq.archivos)}
+
+                    <div class="acciones-registro">
+                        <button class="btn-accion btn-editar" onclick="editarEquipo(${eq.id})">✏️ Editar</button>
+                        <button class="btn-accion btn-eliminar" onclick="eliminarEquipo(${eq.id})">🗑️ Eliminar</button>
+                    </div>
+                </div>
+            `).join('');
+
+            habilitarZoomEnContenedor(listaEquipos);
+        }
+
+        renderizarEquipos();
+
+        // ---- CAPTURA DE PANTALLA (screenshot de un registro) ----
+        function capturarRegistro(id) {
+            const tarjeta = document.getElementById('tarjeta-' + id);
+            if (!tarjeta || typeof html2canvas === 'undefined') {
+                alert('No se pudo generar la captura. Verifica tu conexión a internet.');
+                return;
+            }
+            html2canvas(tarjeta, {
+                backgroundColor: '#101010',
+                scale: 2,
+                useCORS: true
+            }).then(lienzoCapturado => {
+                const enlace = document.createElement('a');
+                enlace.download = 'registro-' + id + '.png';
+                enlace.href = lienzoCapturado.toDataURL('image/png');
+                enlace.click();
+            }).catch(() => {
+                alert('No se pudo generar la captura de este registro.');
+            });
+        }
+
+        // ---- VISOR DE ZOOM (LIGHTBOX) PARA IMÁGENES DE REGISTROS ----
+        const lightboxZoom = document.getElementById('lightbox-zoom');
+        const lightboxImg = document.getElementById('lightbox-img');
+        const btnZoomMas = document.getElementById('btn-zoom-mas');
+        const btnZoomMenos = document.getElementById('btn-zoom-menos');
+        const btnCerrarZoom = document.getElementById('btn-cerrar-zoom');
+
+        let nivelZoom = 1;
+        let posXZoom = 0;
+        let posYZoom = 0;
+        let arrastrandoZoom = false;
+        let inicioArrastreX = 0;
+        let inicioArrastreY = 0;
+
+        function actualizarTransformZoom() {
+            lightboxImg.style.transform = 'translate(' + posXZoom + 'px, ' + posYZoom + 'px) scale(' + nivelZoom + ')';
+        }
+
+        function abrirZoom(src) {
+            lightboxImg.src = src;
+            nivelZoom = 1;
+            posXZoom = 0;
+            posYZoom = 0;
+            actualizarTransformZoom();
+            lightboxZoom.classList.add('activo');
+            lightboxZoom.setAttribute('aria-hidden', 'false');
+        }
+
+        function cerrarZoom() {
+            lightboxZoom.classList.remove('activo');
+            lightboxZoom.setAttribute('aria-hidden', 'true');
+            lightboxImg.src = '';
+        }
+
+        // ---- VISOR DE VIDEO AMPLIADO ----
+        const lightboxVideo = document.getElementById('lightbox-video');
+        const lightboxVideoEl = document.getElementById('lightbox-video-el');
+        const btnCerrarZoomVideo = document.getElementById('btn-cerrar-zoom-video');
+
+        function abrirZoomVideo(src) {
+            lightboxVideoEl.src = src;
+            lightboxVideo.classList.add('activo');
+            lightboxVideo.setAttribute('aria-hidden', 'false');
+            lightboxVideoEl.play().catch(() => {});
+        }
+
+        function cerrarZoomVideo() {
+            lightboxVideoEl.pause();
+            lightboxVideoEl.src = '';
+            lightboxVideo.classList.remove('activo');
+            lightboxVideo.setAttribute('aria-hidden', 'true');
+        }
+
+        btnCerrarZoomVideo.addEventListener('click', cerrarZoomVideo);
+        lightboxVideo.addEventListener('click', (e) => {
+            if (e.target === lightboxVideo) cerrarZoomVideo();
+        });
+
+        btnZoomMas.addEventListener('click', () => {
+            nivelZoom = Math.min(5, nivelZoom + 0.5);
+            actualizarTransformZoom();
+        });
+
+        btnZoomMenos.addEventListener('click', () => {
+            nivelZoom = Math.max(1, nivelZoom - 0.5);
+            if (nivelZoom === 1) { posXZoom = 0; posYZoom = 0; }
+            actualizarTransformZoom();
+        });
+
+        btnCerrarZoom.addEventListener('click', cerrarZoom);
+
+        lightboxZoom.addEventListener('click', (e) => {
+            if (e.target === lightboxZoom) cerrarZoom();
+        });
+
+        lightboxImg.addEventListener('wheel', (e) => {
+            e.preventDefault();
+            nivelZoom = Math.min(5, Math.max(1, nivelZoom + (e.deltaY < 0 ? 0.25 : -0.25)));
+            if (nivelZoom === 1) { posXZoom = 0; posYZoom = 0; }
+            actualizarTransformZoom();
+        }, { passive: false });
+
+        lightboxImg.addEventListener('dblclick', () => {
+            nivelZoom = nivelZoom > 1 ? 1 : 2.5;
+            posXZoom = 0;
+            posYZoom = 0;
+            actualizarTransformZoom();
+        });
+
+        lightboxImg.addEventListener('pointerdown', (e) => {
+            arrastrandoZoom = true;
+            inicioArrastreX = e.clientX - posXZoom;
+            inicioArrastreY = e.clientY - posYZoom;
+            lightboxImg.style.cursor = 'grabbing';
+        });
+
+        window.addEventListener('pointermove', (e) => {
+            if (!arrastrandoZoom) return;
+            posXZoom = e.clientX - inicioArrastreX;
+            posYZoom = e.clientY - inicioArrastreY;
+            actualizarTransformZoom();
+        });
+
+        window.addEventListener('pointerup', () => {
+            arrastrandoZoom = false;
+            lightboxImg.style.cursor = 'grab';
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && lightboxZoom.classList.contains('activo')) cerrarZoom();
+            if (e.key === 'Escape' && lightboxVideo.classList.contains('activo')) cerrarZoomVideo();
+        });
+
+        // soporte básico de pellizco (pinch) táctil para zoom en celular
+        let distanciaInicialPinch = null;
+        let zoomInicialPinch = 1;
+
+        function distanciaEntreDedos(t1, t2) {
+            return Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
+        }
+
+        lightboxImg.addEventListener('touchstart', (e) => {
+            if (e.touches.length === 2) {
+                distanciaInicialPinch = distanciaEntreDedos(e.touches[0], e.touches[1]);
+                zoomInicialPinch = nivelZoom;
+            }
+        });
+
+        lightboxImg.addEventListener('touchmove', (e) => {
+            if (e.touches.length === 2 && distanciaInicialPinch) {
+                e.preventDefault();
+                const distanciaActual = distanciaEntreDedos(e.touches[0], e.touches[1]);
+                const factor = distanciaActual / distanciaInicialPinch;
+                nivelZoom = Math.min(5, Math.max(1, zoomInicialPinch * factor));
+                actualizarTransformZoom();
+            }
+        }, { passive: false });
+
+        lightboxImg.addEventListener('touchend', (e) => {
+            if (e.touches.length < 2) distanciaInicialPinch = null;
+        });
+
+        // Registro del Service Worker (permite instalar la app y usarla sin internet)
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('sw.js').catch((err) => {
+                    console.warn('No se pudo registrar el service worker:', err);
+                });
+            });
+        }
+    </script>
+</body>
+</html>
